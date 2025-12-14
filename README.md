@@ -1,70 +1,236 @@
-# Getting Started with Create React App
+# Healthcare Audio Transcription Application
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A full-stack HIPAA-compliant healthcare application for recording patient encounters, transcribing audio to text, and extracting FHIR-formatted medical data.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **Secure Authentication**: AWS Cognito with support for email/password, biometric, and face recognition
+- **Audio Recording**: Real-time patient encounter recording with geolocation tracking
+- **Medical Transcription**: AWS Transcribe Medical for accurate speech-to-text conversion
+- **FHIR Extraction**: Automated extraction of FHIR-compliant medical data using AWS Comprehend Medical
+- **Cloud Storage**: Encrypted storage of audio files and metadata in AWS S3 and DynamoDB
+- **Modern Stack**: React + TypeScript frontend, Python FastAPI backend, AWS serverless infrastructure
 
-### `npm start`
+## Technology Stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### Frontend
+- React 18 with TypeScript
+- AWS Amplify UI Components
+- AWS Cognito Authentication
+- MediaRecorder API for audio capture
+- Geolocation API
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### Backend
+- Python 3.9+
+- FastAPI (REST API)
+- AWS Lambda (Serverless)
+- AWS Services:
+  - S3 (Audio storage)
+  - DynamoDB (Metadata)
+  - Transcribe Medical (Speech-to-text)
+  - Comprehend Medical (Medical entity extraction)
+  - Cognito (Authentication)
 
-### `npm test`
+## Project Structure
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```
+.
+├── src/                      # Frontend React application
+│   ├── components/          # React components
+│   │   ├── AudioRecorder.tsx
+│   │   ├── PatientForm.tsx
+│   │   └── EncounterRecorder.tsx
+│   ├── services/            # API services
+│   │   └── api.ts
+│   ├── types/               # TypeScript type definitions
+│   │   └── index.ts
+│   └── App.tsx              # Main application component
+├── backend/                 # Python FastAPI backend
+│   ├── app/
+│   │   ├── api/            # API routes
+│   │   ├── models/         # Data models
+│   │   ├── services/       # AWS service integrations
+│   │   ├── config.py       # Configuration
+│   │   └── main.py         # FastAPI application
+│   ├── lambda_handlers.py  # AWS Lambda event handlers
+│   └── requirements.txt    # Python dependencies
+├── ARCHITECTURE.md         # System architecture documentation
+└── DEPLOYMENT.md          # Deployment guide
 
-### `npm run build`
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Quick Start
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### Prerequisites
+- Node.js 18+
+- Python 3.9+
+- AWS Account
+- AWS CLI configured
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Frontend Development
 
-### `npm run eject`
+```bash
+# Install dependencies
+npm install
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+# Start development server
+npm start
+# Opens http://localhost:3000
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+# Build for production
+npm run build
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+# Run tests
+npm test
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+### Backend Development
 
-## Learn More
+```bash
+# Navigate to backend directory
+cd backend
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+# Install dependencies
+pip install -r requirements.txt
 
-### Code Splitting
+# Create .env file
+cp .env.example .env
+# Edit .env with your AWS configuration
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+# Run development server
+python -m app.main
+# API available at http://localhost:8000
+# API docs at http://localhost:8000/docs
+```
 
-### Analyzing the Bundle Size
+## Usage Flow
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+1. **Authentication**: User logs in via AWS Cognito
+2. **Start Encounter**: Provider enters patient ID and starts a new encounter
+3. **Record Audio**: Click "Start Recording" to capture the medical encounter
+4. **Stop Recording**: Click "Stop Recording" when the encounter is complete
+5. **Automatic Processing**:
+   - Audio is uploaded to S3
+   - AWS Transcribe Medical converts audio to text
+   - AWS Comprehend Medical extracts medical entities
+   - FHIR bundle is generated with structured medical data
+6. **View Results**: Access transcript and FHIR data via API
 
-### Making a Progressive Web App
+## Key Components
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+### Frontend Components
 
-### Advanced Configuration
+- **EncounterRecorder**: Main container managing the encounter workflow
+- **PatientForm**: Collects patient ID before starting encounter
+- **AudioRecorder**: Handles audio recording with MediaRecorder API
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+### Backend Services
 
-### Deployment
+- **S3Service**: Manages file uploads/downloads with presigned URLs
+- **DynamoDBService**: CRUD operations for encounter metadata
+- **TranscribeService**: Initiates and manages transcription jobs
+- **FHIRService**: Extracts medical entities and converts to FHIR format
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+### Lambda Handlers
 
-### `npm run build` fails to minify
+- **s3_audio_upload_handler**: Triggered when audio is uploaded
+- **transcription_complete_handler**: Processes completed transcriptions
+- **fhir_extraction_handler**: Extracts FHIR data from transcripts
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## Data Flow
+
+```
+User Records Audio
+       ↓
+Frontend → S3 (Audio Upload)
+       ↓
+Lambda Trigger → Start Transcribe Job
+       ↓
+Transcribe Medical → Generate Transcript
+       ↓
+Lambda Trigger → Extract Medical Entities
+       ↓
+Comprehend Medical → FHIR Conversion
+       ↓
+Store FHIR Bundle in S3 + DynamoDB
+```
+
+## Security & Compliance
+
+- **HIPAA Compliant**: All AWS services configured for HIPAA compliance
+- **Encryption**:
+  - At rest: AES-256 for S3, KMS for DynamoDB
+  - In transit: TLS 1.2+
+- **Authentication**: AWS Cognito with MFA support
+- **Access Control**: Role-based access with IAM policies
+- **Audit Logging**: CloudTrail for all API calls
+
+## Environment Variables
+
+### Frontend (.env)
+```
+REACT_APP_API_BASE_URL=https://your-api-url.amazonaws.com
+```
+
+### Backend (.env)
+```
+AWS_REGION=us-east-1
+S3_BUCKET_NAME=your-bucket-name
+DYNAMODB_ENCOUNTERS_TABLE=HealthcareEncounters
+COGNITO_USER_POOL_ID=your-pool-id
+```
+
+## Deployment
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for complete deployment instructions.
+
+Quick deploy:
+```bash
+# Frontend
+amplify publish
+
+# Backend
+cd backend
+sam build
+sam deploy --guided
+```
+
+## Architecture
+
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for detailed system architecture and design decisions.
+
+## API Documentation
+
+Once the backend is running, access interactive API documentation at:
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+
+## Future Enhancements
+
+- [ ] Biometric authentication (fingerprint, face ID)
+- [ ] React Native mobile app
+- [ ] Real-time transcription
+- [ ] Analytics dashboard
+- [ ] Patient portal
+- [ ] EHR system integration (HL7 FHIR)
+- [ ] Multi-language support
+- [ ] Offline mode with sync
+
+## Contributing
+
+This is a proprietary healthcare application. For contribution guidelines, please contact the development team.
+
+## License
+
+Proprietary - All Rights Reserved
+
+## Support
+
+For issues and questions:
+- Check CloudWatch Logs for backend issues
+- Review browser console for frontend errors
+- Contact: support@yourhealthcareorg.com
